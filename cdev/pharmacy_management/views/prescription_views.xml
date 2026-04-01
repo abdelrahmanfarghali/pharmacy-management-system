@@ -23,6 +23,10 @@
         <field name="arch" type="xml">
             <form string="Prescription">
                 <header>
+                    <button name="action_print_invoice" string="Create Invoice" type="object"
+                        invisible="state not in ('confirmed' , 'delivered')"
+                        groups="pharmacy_management.group_restricted_delete_manager"
+                        class="btn-primary"/>
                     <button name="action_confirm" string="Confirm" type="object"
                             invisible="state != 'draft'" class="btn-primary"/>
                     <button name="action_deliver" string="Deliver" type="object"
@@ -91,6 +95,34 @@
                     <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
                 </group>
             </search>
+        </field>
+    </record>
+
+    <!--
+        UX Layer 1 – Hide Delete for ALL users (prescription list).
+    -->
+    <record id="view_prescription_list_delete_hidden" model="ir.ui.view">
+        <field name="name">prescription.list.delete.hidden</field>
+        <field name="model">prescription</field>
+        <field name="inherit_id" ref="pharmacy_management.prescription_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="delete">0</attribute>
+            </xpath>
+        </field>
+    </record>
+    <!--
+        UX: Hide Delete for ALL users (prescription form).
+        Enforcement is handled by ir.rule + RestrictDeleteMixin in Python.
+    -->
+    <record id="view_prescription_form_delete_hidden" model="ir.ui.view">
+        <field name="name">prescription.form.delete.hidden</field>
+        <field name="model">prescription</field>
+        <field name="inherit_id" ref="pharmacy_management.prescription_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="delete">0</attribute>
+            </xpath>
         </field>
     </record>
 

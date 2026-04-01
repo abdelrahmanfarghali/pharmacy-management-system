@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ─── Category ────────────────────────────────────────────────── -->
+    <record id="module_category_restricted_delete" model="ir.module.category">
+        <field name="name">Restricted Delete</field>
+        <field name="description">Access groups for the Restricted Delete module</field>
+    </record>
+
+    <!-- ─── Group: User (read / create / write — NO delete) ─────────── -->
+    <record id="group_restricted_delete_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_restricted_delete"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">
+            Standard users. Can read, create, and update records but
+            cannot permanently delete them.
+        </field>
+    </record>
+
+    <!-- ─── Group: Manager (full CRUD including delete) ─────────────── -->
+    <record id="group_restricted_delete_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="category_id" ref="module_category_restricted_delete"/>
+        <!-- Manager inherits all User permissions automatically -->
+        <field name="implied_ids" eval="[(4, ref('group_restricted_delete_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+        <field name="comment">
+            Managers. Full CRUD access — the only group allowed to
+            permanently delete records.
+        </field>
+    </record>
+
+    <!-- ─── Record Rule: block delete for non-managers ───────────────── -->
+    <!--
+        ir.rule with a computed domain is the ONLY reliable way to
+        restrict unlink per-group when the base module already grants
+        perm_unlink=1 to all users (OR logic in ir.model.access cannot
+        subtract permissions granted by other groups/modules).
+
+        Domain logic:
+          - Manager  → [(1,'=',1)]  all records allowed → CAN delete
+          - Non-Manager → [(0,'=',1)] no records match → CANNOT delete
+    -->
+    <record id="rule_partner_delete_managers_only" model="ir.rule">
+        <field name="name">Partner: Delete for Managers Only</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="domain_force">
+            [(1, '=', 1)] if user.has_group('pharmacy_management.group_restricted_delete_manager') else [(0, '=', 1)]
+        </field>
+        <field name="perm_read"   eval="False"/>
+        <field name="perm_write"  eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ─── Record Rule: restrict invoice/financial access to managers ──── -->
+    <!--
+        Global rule on account.move (invoices, bills, journal entries).
+        Managers  → [(1,'=',1)]  all records are visible / writable.
+        Non-Managers → [(0,'=',1)] no records match → effectively denied.
+
+        perm_read=True means the rule is evaluated on read queries;
+        setting write/create/unlink True extends the rule to mutations.
+    -->
+    <record id="rule_account_move_managers_only" model="ir.rule">
+        <field name="name">Invoice / Financial: Manager Access Only</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="domain_force">
+            [(1, '=', 1)] if user.has_group('pharmacy_management.group_restricted_delete_manager') else [(0, '=', 1)]
+        </field>
+        <field name="perm_read"   eval="True"/>
+        <field name="perm_write"  eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

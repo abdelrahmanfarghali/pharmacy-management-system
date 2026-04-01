@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Financial / Invoice Menu Restrictions
+        ─────────────────────────────────────
+        Only users in `group_restricted_delete_manager` can see or navigate
+        to any Accounting / Invoice screen.
+
+        Strategy: set groups_id on each relevant top-level and sub-level
+        accounting menu item. Odoo hides a menu item entirely when none of
+        the user's groups overlap with the item's groups_id.
+
+        Backend enforcement is the ir.rule on account.move in security.xml;
+        these menu tweaks are the UX complement.
+    -->
+
+    <!-- ── Top-level Accounting menu ──────────────────────────────────── -->
+    <record id="account.menu_finance" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+    </record>
+
+    <!-- ── Customer Invoices sub-menu ─────────────────────────────────── -->
+    <record id="account.menu_action_move_out_invoice_type" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+    </record>
+
+    <!-- ── Vendor Bills sub-menu ──────────────────────────────────────── -->
+    <record id="account.menu_action_move_in_invoice_type" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+    </record>
+
+    <!-- ── Credit Notes sub-menus ─────────────────────────────────────── -->
+    <record id="account.menu_action_move_out_refund_type" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+    </record>
+
+    <record id="account.menu_action_move_in_refund_type" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+    </record>
+
+    <!-- ── Journal Entries ────────────────────────────────────────────── -->
+    <record id="account.menu_action_move_journal_type" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+    </record>
+
+    <!--
+        UX: Also restrict the invoice list and form views so that even if a
+        non-manager lands on them (e.g. via a direct URL), the Delete button
+        is not shown. Layer 1 hides delete for everyone; Layer 2 restores it
+        for managers — consistent with the pattern used on other models.
+    -->
+
+    <!-- ── Invoice list – hide delete for all ─────────────────────────── -->
+    <record id="view_account_move_list_delete_hidden" model="ir.ui.view">
+        <field name="name">account.move.list.delete.hidden</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_tree"/>
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="delete">0</attribute>
+            </xpath>
+        </field>
+    </record> 
+    
+    <!-- ── Invoice list – restore delete for managers ─────────────────── -->
+    <record id="view_account_move_list_delete_manager" model="ir.ui.view">
+        <field name="name">account.move.list.delete.manager</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_tree"/>
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="delete">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── Invoice form – hide delete for all ────────────────────────── -->
+    <record id="view_account_move_form_delete_hidden" model="ir.ui.view">
+        <field name="name">account.move.form.delete.hidden</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="delete">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── Invoice form – restore delete for managers ────────────────── -->
+    <record id="view_account_move_form_delete_manager" model="ir.ui.view">
+        <field name="name">account.move.form.delete.manager</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="groups_id" eval="[(4, ref('pharmacy_management.group_restricted_delete_manager'))]"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="delete">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
