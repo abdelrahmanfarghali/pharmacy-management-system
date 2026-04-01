@@ -3,8 +3,9 @@
     'version': '1.0',
     'summary': 'Manage pharmacy operations',
     'author': 'By Petra Software Industries',
-    'depends': ['base', 'mail', 'report_xlsx', 'base_automation', 'point_of_sale', 'stock' , 'sale_management' , 'purchase'],
+    'depends': ['base', 'mail', 'account', 'report_xlsx', 'base_automation', 'point_of_sale', 'stock', 'sale_management', 'purchase'],
     'data': [
+        'security/security.xml',
         'security/ir.model.access.csv',
         'data/sequence.xml',
         'data/medicine_categories.xml',

@@ -1,1 +1,1 @@
-from . import medicine, prescription_line, prescription, stock
+from . import medicine, prescription_line, prescription, mixin_restrict_delete, res_partner

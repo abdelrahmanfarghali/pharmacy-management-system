@@ -46,8 +46,8 @@ class Prescription(models.Model):
     def create(self, vals_list):
         if vals_list.get('name', 'New') == 'New':
             vals_list['name'] = self.env['ir.sequence'].next_by_code(
-                'pharmacy.prescription.sequence'
-            ) or 'New'
+                    'pharmacy.prescription.sequence'
+                ) or 'New'
         return super().create(vals_list)
 
 

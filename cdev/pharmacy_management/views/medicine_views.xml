@@ -147,4 +147,33 @@
               parent="menu_pharmacy_root"
               action="action_pharmacy_medicine"
               sequence="11"/>
+
+    <!--
+        UX Layer 1 – Hide Delete for ALL users (medicine list).
+    -->
+    <record id="view_medicine_list_delete_hidden" model="ir.ui.view">
+        <field name="name">medicine.list.delete.hidden</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="delete">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!--
+        UX: Hide Delete for ALL users (medicine form).
+        Enforcement is handled by ir.rule + RestrictDeleteMixin in Python.
+    -->
+    <record id="view_medicine_form_delete_hidden" model="ir.ui.view">
+        <field name="name">medicine.form.delete.hidden</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="delete">0</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>
